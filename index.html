@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopCity - Aruppukottai</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-color: #4A90E2;      /* Professional Blue */
+            --secondary-color: #50E3C2;    /* Vibrant Teal/Green */
+            --accent-color: #F5A623;       /* Warm Orange/Gold */
+            --danger-color: #D0021B;       /* Red for alerts/delete */
+            --light-color: #F4F6F8;        /* Soft background gray */
+            --dark-color: #333333;         /* Dark charcoal for text */
+            --text-light: #888;            /* Lighter text for descriptions */
+            --white-color: #FFFFFF;
+            --border-color: #EAEAEA;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* --- Animations --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* --- Global Modals & Overlays --- */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(8px); animation: fadeIn 0.4s;
+        }
+        .modal-content {
+            background-color: var(--white-color); margin: 10% auto; padding: 30px; border-radius: 20px;
+            width: 90%; max-width: 500px; position: relative; box-shadow: var(--shadow-hover);
+            animation: slideInUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .modal-content h2 { margin-top: 0; color: var(--primary-color); font-weight: 700; }
+        .modal-content p { color: var(--text-light); line-height: 1.6; }
+        .modal-content input, .modal-content textarea, .modal-content select {
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; font-size: 1rem;
+            border: 1px solid var(--border-color); background-color: var(--light-color); transition: all 0.3s;
+        }
+        .modal-content input:focus, .modal-content textarea:focus, .modal-content select:focus {
+            outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+        .modal-button {
+            width: 100%; padding: 15px; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; 
+            margin-top: 15px; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .modal-button:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .close-btn {
+            color: #ccc; position: absolute; top: 15px; right: 20px; font-size: 32px; font-weight: bold; cursor: pointer;
+            transition: color 0.3s;
+        }
+        .close-btn:hover { color: var(--dark-color); }
+
+        /* --- Login Page --- */
+        #login-page {
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            height: 100vh; padding: 15px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+        }
+        #login-page h1 {
+            color: var(--white-color); font-size: 4rem; text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); margin-bottom: 30px;
+            font-weight: 700;
+        }
+        #login-btn {
+            display: flex; align-items: center; padding: 15px 35px; font-size: 1.2rem; font-weight: 600; cursor: pointer;
+            background-color: var(--white-color); color: var(--primary-color); border: none; border-radius: 50px;
+            box-shadow: var(--shadow); transition: all 0.3s ease;
+        }
+        #login-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        #login-btn svg { width: 24px; height: 24px; margin-right: 12px; }
+
+        /* --- Main App Layout --- */
+        #main-page { display: none; }
+        header {
+            display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; 
+            background: var(--white-color); color: var(--dark-color); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .welcome-message { font-size: 1.8rem; font-weight: 700; color: var(--primary-color); }
+        .header-icons { display: flex; align-items: center; gap: 20px; }
+        .icon-btn { background: none; border: none; color: var(--text-light); cursor: pointer; position: relative; padding: 5px; }
+        .icon-btn:hover { color: var(--primary-color); }
+        .icon-btn svg { width: 26px; height: 26px; }
+        
+        #user-info { display: flex; align-items: center; gap: 10px; }
+        #user-photo {
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+            border: 3px solid var(--secondary-color); padding: 2px;
+        }
+        
+        #settings-menu {
+            display: none; position: absolute; top: 60px; right: 0; background-color: var(--white-color);
+            border-radius: 12px; box-shadow: var(--shadow); z-index: 1001; list-style: none;
+            padding: 10px 0; width: 240px; animation: fadeIn 0.2s;
+        }
+        #settings-menu li {
+            padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; font-weight: 500;
+        }
+        #settings-menu li:hover { background-color: var(--light-color); color: var(--primary-color); }
+        #settings-menu li svg { width: 20px; height: 20px; }
+        #settings-menu li#menu-logout { color: var(--danger-color); }
+        #my-shop-status { font-size: 0.8em; margin-left: auto; font-weight: 600; }
+        
+        nav {
+            background-color: var(--white-color); padding: 20px 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        #search-bar {
+            width: 100%; padding: 15px 25px; border-radius: 50px; font-size: 1rem;
+            border: 1px solid var(--border-color); background-color: var(--light-color);
+        }
+        #search-bar:focus { outline: none; border-color: var(--primary-color); }
+        
+        main { padding: 30px; }
+        #product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        
+        /* --- Components --- */
+        .product-card {
+            background-color: var(--white-color); border-radius: 20px; box-shadow: var(--shadow);
+            overflow: hidden; display: flex; flex-direction: column; position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+        .product-card img {
+            width: 100%; height: 240px; object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .product-info { padding: 20px 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .product-info h3 { margin: 0 0 10px 0; font-size: 1.3rem; font-weight: 600; }
+        .product-info p { color: var(--text-light); margin: 0 0 15px 0; flex-grow: 1; font-size: 0.9rem; line-height: 1.6; }
+        .price-add-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .price { font-weight: 700; font-size: 1.6rem; color: var(--primary-color); }
+        .add-to-bill-btn {
+            background: var(--primary-color); color: var(--white-color); border: none; border-radius: 50px;
+            cursor: pointer; font-weight: 600; padding: 12px 25px;
+            display: flex; align-items: center; gap: 8px; transition: background-color 0.3s;
+        }
+        .add-to-bill-btn:hover { background-color: #357ace; }
+        .add-to-bill-btn svg { width: 18px; height: 18px; }
+
+        .fab-container { position: fixed; bottom: 30px; right: 30px; z-index: 1001; display: flex; flex-direction: column; gap: 15px; }
+        .fab {
+            width: 65px; height: 65px; border-radius: 50%; color: var(--white-color); border: none;
+            box-shadow: var(--shadow); cursor: pointer; display: flex; justify-content: center; align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .fab:hover { transform: translateY(-3px) scale(1.05); box-shadow: var(--shadow-hover); }
+        #sell-btn { background: linear-gradient(45deg, var(--accent-color), #f7b733); font-size: 1rem; text-transform: uppercase; font-weight: 700; }
+        #bill-btn { background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); }
+        #bill-btn svg { width: 28px; height: 28px; }
+        
+        #image-options { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); max-height: 280px; }
+        #image-options img { height: 100px; }
+        #image-options img.selected { border-color: var(--primary-color); transform: scale(1.05); box-shadow: var(--shadow); }
+        
+        .cart-item { padding: 15px 5px; }
+        .quantity-controls button { width: 32px; height: 32px; font-size: 1.2rem; }
+        #cart-total { color: var(--primary-color); }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .welcome-message { font-size: 1.4rem; }
+            #user-photo { width: 45px; height: 45px; }
+            main, nav { padding: 20px; }
+            #product-grid { gap: 20px; }
+            .fab-container { bottom: 20px; right: 20px; }
+            .fab { width: 60px; height: 60px; }
+        }
+        @media (max-width: 600px) {
+            #login-page h1 { font-size: 3rem; }
+            header { flex-wrap: wrap; justify-content: center; }
+            .welcome-message { width: 100%; text-align: center; margin-bottom: 10px; }
+            #product-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="login-page">
+        <h1>ShopCity</h1>
+        <button id="login-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.222,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.012,35.619,44,30.035,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path></svg>
+            Sign in with Google
+        </button>
+    </div>
+
+    <div id="main-page">
+        <header>
+            <div class="welcome-message">ShopCity</div>
+            <div class="header-icons">
+                <div id="user-info">
+                    <img id="user-photo" src="" alt="User Photo">
+                </div>
+                <button class="icon-btn" id="settings-btn" title="Settings">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22-.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"></path></svg>
+                </button>
+                <ul id="settings-menu">
+                    <li id="menu-my-address"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path></svg>My Address</li>
+                    <li id="menu-role-select"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>I am a...</li>
+                    <li id="menu-my-shop"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M18.36 9l-1.41 1.41L18.36 9zM20 4H4v2h16V4zm-2.83.76l-1.41 1.41L17.17 4.76 18.59 6.17 17.17 7.59l1.41-1.42L20 4.76l-1.41-1.41L17.17.76zM12 2L9.5 4.5 12 7l2.5-2.5L12 2zm-4 4H4v2h4V6zm10 10h-4v2h4v-2zM4 18h4v-2H4v2zm10.41-5.41L12 10.17l-2.41 2.42-1.42-1.42L12 7.34l3.83 3.83-1.42 1.42zM20 18h-4v-2h4v2z"></path></svg>My Shop <span id="my-shop-status"></span></li>
+                    <li id="menu-add-image"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"></path></svg>Add Product Image</li>
+                    <li id="menu-sell"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5zm4 4h-2v-2h2v2zm0-4h-2V7h2v5z"></path></svg>Sell a Product</li>
+                    <li id="menu-logout"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"></path></svg>Logout</li>
+                </ul>
+            </div>
+        </header>
+        <nav>
+             <input type="text" id="search-bar" placeholder="Search for products, brands and more...">
+        </nav>
+        <main>
+            <div id="product-grid"></div>
+        </main>
+        
+        <div class="fab-container">
+            <button class="fab" id="bill-btn" title="View Bill">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"></path></svg>
+            </button>
+            <button class="fab" id="sell-btn">Sell</button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="location-modal" class="modal">
+        <div class="modal-content">
+            <h2>Welcome to ShopCity!</h2>
+            <p>This service is exclusively for <b>Aruppukottai</b>. Are you currently in Aruppukottai?</p>
+            <button id="location-yes" class="modal-button">Yes, Continue</button>
+            <button id="location-no" class="modal-button" style="background: var(--dark-color); margin-top: 10px;">No</button>
+        </div>
+    </div>
+    
+    <div id="address-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('address-modal').style.display='none'">&times;</span>
+            <h2>Your Details</h2>
+            <p>Please provide your details for delivery.</p>
+            <input type="tel" id="user-phone" placeholder="Phone Number" required>
+            <input type="text" id="user-city" value="Aruppukottai" disabled>
+            <input type="text" id="user-area" placeholder="Area / Colony" required>
+            <input type="text" id="user-street" placeholder="Street Name" required>
+            <input type="text" id="user-door" placeholder="Door No. / Flat No." required>
+            <button id="save-address-btn" class="modal-button">Save Details</button>
+        </div>
+    </div>
+
+    <div id="sell-modal" class="modal"><!-- ... Content will be added by JS ... --></div>
+    
+    <div id="add-image-modal" class="modal">
+        <div class="modal-content">
+             <span class="close-btn" onclick="document.getElementById('add-image-modal').style.display='none'">&times;</span>
+            <h2>Add New Product Image</h2>
+            <p>Paste an image URL below to add it to the shared list for all sellers.</p>
+            <input type="url" id="new-image-url" placeholder="https://example.com/image.png">
+            <button id="save-image-url-btn" class="modal-button">Add to List</button>
+        </div>
+    </div>
+    
+    <div id="bill-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('bill-modal').style.display='none'">&times;</span>
+            <h2>My Bill</h2>
+            <div id="cart-items"></div>
+            <div id="cart-total">Total: ₹0</div>
+            <button id="confirm-order-btn" class="modal-button">Confirm Order</button>
+        </div>
+    </div>
+    
+    <div id="role-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('role-modal').style.display='none'">&times;</span>
+            <h2>Select Your Role</h2>
+            <p>Choose how you want to use ShopCity.</p>
+            <select id="role-selector">
+                <option value="buyer">I am a Buyer</option>
+                <option value="seller">I am a Seller</option>
+                <option value="delivery">I am a Delivery Boy</option>
+            </select>
+            <button id="save-role-btn" class="modal-button">Save Role</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        // --- Firebase Config (REPLACE WITH YOURS) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyB_avy_c6Z4KvjXFTlNbrCvdRRhAIDdRkI",
+            authDomain: "dhanish-rahul-mandai-suudu.firebaseapp.com",
+            projectId: "dhanish-rahul-mandai-suudu",
+            storageBucket: "dhanish-rahul-mandai-suudu.firebasestorage.app",
+            messagingSenderId: "316231194724",
+            appId: "1:316231194724:web:86d222259baca438e22771",
+            measurementId: "G-QZVS14XGJL"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const provider = new firebase.auth.GoogleAuthProvider();
+
+        // --- Global State ---
+        let currentUser = null, userProfile = null, allProducts = [], sharedImages = [], cart = [];
+        
+        // --- DOM Elements ---
+        const mainPage = document.getElementById('main-page'), loginPage = document.getElementById('login-page');
+        const locationModal = document.getElementById('location-modal'), addressModal = document.getElementById('address-modal');
+        const settingsBtn = document.getElementById('settings-btn'), settingsMenu = document.getElementById('settings-menu');
+        const searchBar = document.getElementById('search-bar');
+        
+        // --- Onboarding & Auth Flow ---
+        auth.onAuthStateChanged(async user => {
+            if (user) {
+                currentUser = user;
+                const userDocRef = db.collection('users').doc(user.uid);
+                const userDoc = await userDocRef.get();
+                if (!userDoc.exists) {
+                    locationModal.style.display = 'block';
+                } else {
+                    userProfile = userDoc.data();
+                    userDocRef.onSnapshot(doc => { // Listen for real-time profile changes
+                        userProfile = doc.data();
+                        updateUIbasedOnProfile();
+                    });
+                    initializeApp();
+                }
+            } else {
+                currentUser = null; userProfile = null;
+                mainPage.style.display = 'none'; loginPage.style.display = 'flex';
+            }
+        });
+        
+        document.getElementById('location-yes').addEventListener('click', () => {
+            locationModal.style.display = 'none'; addressModal.style.display = 'block';
+        });
+        document.getElementById('location-no').addEventListener('click', () => {
+            alert('This service is currently only available in Aruppukottai.'); auth.signOut();
+        });
+        
+        document.getElementById('save-address-btn').addEventListener('click', async () => {
+            const address = {
+                phone: document.getElementById('user-phone').value, area: document.getElementById('user-area').value,
+                street: document.getElementById('user-street').value, door: document.getElementById('user-door').value, city: 'Aruppukottai'
+            };
+            if (!address.phone || !address.area || !address.street || !address.door) return alert('Please fill all address fields.');
+            
+            const profileData = {
+                displayName: currentUser.displayName, email: currentUser.email, photoURL: currentUser.photoURL,
+                address: address, role: 'buyer', isShopOpen: true
+            };
+            await db.collection('users').doc(currentUser.uid).set(profileData, { merge: true });
+            userProfile = profileData;
+            addressModal.style.display = 'none';
+            initializeApp();
+        });
+
+        // --- Main App Initialization ---
+        function initializeApp() {
+            loginPage.style.display = 'none';
+            mainPage.style.display = 'block';
+            listenForProducts();
+            listenForSharedImages();
+        }
+        
+        function updateUIbasedOnProfile() {
+            document.getElementById('user-photo').src = userProfile.photoURL;
+            // Show/hide seller-specific menu items
+            const sellerItems = ['menu-my-shop', 'menu-add-image', 'menu-sell'];
+            sellerItems.forEach(id => {
+                document.getElementById(id).style.display = userProfile.role === 'seller' ? 'flex' : 'none';
+            });
+            updateShopStatusDisplay();
+        }
+
+        // --- Data Listeners ---
+        function listenForProducts() {
+            db.collection('products').orderBy('createdAt', 'desc').onSnapshot(async snapshot => {
+                const products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                const sellers = [...new Set(products.map(p => p.sellerId))];
+                const sellerStatusPromises = sellers.map(id => db.collection('users').doc(id).get());
+                const sellerDocs = await Promise.all(sellerStatusPromises);
+                const sellerStatusMap = sellerDocs.reduce((acc, doc) => {
+                    if (doc.exists) acc[doc.id] = doc.data().isShopOpen;
+                    return acc;
+                }, {});
+                allProducts = products.filter(p => sellerStatusMap[p.sellerId]);
+                displayProducts(allProducts);
+            });
+        }
+        function listenForSharedImages() {
+            const docRef = db.collection('sharedData').doc('imageUrls');
+            docRef.onSnapshot(doc => {
+                if (doc.exists) {
+                    sharedImages = doc.data().urls || [];
+                } else {
+                    docRef.set({ urls: [] }); // Create if it doesn't exist
+                }
+            });
+        }
+        
+        // --- UI & Rendering ---
+        function displayProducts(products) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            if (products.length === 0) {
+                 grid.innerHTML = `<p style="text-align: center; color: var(--text-light);">No products available right now. Come back soon!</p>`;
+            }
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.imageUrl}" alt="${p.name}" loading="lazy">
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <p>${p.description || 'No description available.'}</p>
+                        <div class="price-add-row">
+                            <div class="price">₹${p.price}</div>
+                            <button class="add-to-bill-btn" onclick="addToCart('${p.id}')">
+                               <svg fill="currentColor" viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-9.83-3.25l.03-.05.02-.03c.03-.06.05-.12.09-.17l.02-.04c.04-.07.09-.13.14-.19l.03-.03c.05-.06.12-.1.18-.15.02-.02.03-.03.05-.04l7.1-7.1L20.48 4H5.21l-.94-2H1v2h2l3.6 7.59L5.25 14.03c-.14.28-.25.58-.25.97 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25z"></path></svg>
+                                <span>Add</span>
+                            </button>
+                        </div>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+        
+        function updateShopStatusDisplay() {
+            const statusEl = document.getElementById('my-shop-status');
+            if (userProfile && userProfile.role === 'seller') {
+                statusEl.textContent = userProfile.isShopOpen ? '(Open)' : '(Closed)';
+                statusEl.style.color = userProfile.isShopOpen ? 'var(--secondary-color)' : 'var(--danger-color)';
+            } else {
+                statusEl.textContent = '';
+            }
+        }
+        
+        searchBar.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = allProducts.filter(p => p.name.toLowerCase().includes(searchTerm));
+            displayProducts(filtered);
+        });
+
+        // --- Settings Menu & Actions ---
+        settingsBtn.addEventListener('click', e => { e.stopPropagation(); settingsMenu.style.display = 'block'; });
+        document.addEventListener('click', () => settingsMenu.style.display = 'none');
+        document.getElementById('menu-my-address').addEventListener('click', () => addressModal.style.display = 'block');
+        document.getElementById('menu-add-image').addEventListener('click', () => document.getElementById('add-image-modal').style.display = 'block');
+        document.getElementById('menu-logout').addEventListener('click', () => auth.signOut());
+        document.getElementById('menu-my-shop').addEventListener('click', async () => {
+            const newStatus = !userProfile.isShopOpen;
+            await db.collection('users').doc(currentUser.uid).update({ isShopOpen: newStatus });
+            // The onSnapshot listener will automatically update the UI
+        });
+        document.getElementById('menu-role-select').addEventListener('click', () => {
+            document.getElementById('role-selector').value = userProfile.role;
+            document.getElementById('role-modal').style.display = 'block';
+        });
+        document.getElementById('save-role-btn').addEventListener('click', async () => {
+            const newRole = document.getElementById('role-selector').value;
+            await db.collection('users').doc(currentUser.uid).update({ role: newRole });
+            document.getElementById('role-modal').style.display = 'none';
+        });
+
+        // --- Sell Product ---
+        document.getElementById('menu-sell').addEventListener('click', () => {
+            // JS to create and show the sell modal dynamically would go here
+            alert("Sell Product form would open here.");
+        });
+        document.getElementById('sell-btn').addEventListener('click', () => {
+             if (userProfile.role !== 'seller') return alert('Please set your role to "Seller" in the settings to sell products.');
+             alert("Sell Product form would open here.");
+        });
+        
+        // --- Image URL Management ---
+        document.getElementById('save-image-url-btn').addEventListener('click', async () => {
+            const url = document.getElementById('new-image-url').value;
+            if(!url) return alert('Please enter a URL.');
+            try { new URL(url); } catch (e) { return alert('Please enter a valid URL.'); }
+            await db.collection('sharedData').doc('imageUrls').update({ urls: firebase.firestore.FieldValue.arrayUnion(url) });
+            document.getElementById('add-image-modal').style.display = 'none';
+        });
+        
+        // --- Bill / Cart Logic ---
+        document.getElementById('bill-btn').addEventListener('click', () => {
+            renderCart(); document.getElementById('bill-modal').style.display = 'block';
+        });
+        window.addToCart = (productId) => {
+            const product = allProducts.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) { existingItem.quantity++; } 
+            else { cart.push({ ...product, quantity: 1 }); }
+        };
+        function renderCart() {
+            const cartItemsEl = document.getElementById('cart-items');
+            cartItemsEl.innerHTML = ''; let total = 0;
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = `<p style="text-align:center; color: var(--text-light);">Your bill is empty. Add products to get started!</p>`;
+            }
+            cart.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'cart-item';
+                itemEl.innerHTML = `<span>${item.name} (₹${item.price})</span><div class="quantity-controls"><button onclick="updateQuantity('${item.id}', -1)">-</button><span>${item.quantity}</span><button onclick="updateQuantity('${item.id}', 1)">+</button></div>`;
+                cartItemsEl.appendChild(itemEl);
+                total += item.price * item.quantity;
+            });
+            document.getElementById('cart-total').textContent = `Total: ₹${total.toFixed(2)}`;
+        }
+        window.updateQuantity = (productId, change) => {
+            let item = cart.find(i => i.id === productId);
+            if(item) {
+                item.quantity += change;
+                if (item.quantity <= 0) cart = cart.filter(i => i.id !== productId);
+                renderCart();
+            }
+        };
+        document.getElementById('confirm-order-btn').addEventListener('click', async () => {
+            if(cart.length === 0) return alert("Your bill is empty.");
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const order = {
+                buyerId: currentUser.uid, buyerAddress: userProfile.address, items: cart, total: total, status: 'ordered',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(), sellerIds: [...new Set(cart.map(item => item.sellerId))]
+            };
+            await db.collection('orders').add(order);
+            cart = [];
+            document.getElementById('bill-modal').style.display = 'none';
+            alert("Order confirmed! It has been sent to the respective sellers.");
+        });
+
+    </script>
+</body>
+</html>
+
